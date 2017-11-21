@@ -12,4 +12,6 @@ setup(name='schedutils',
       author='Arnaldo Carvalho de Melo',
       author_email='acme@redhat.com',
       url='http://fedoraproject.org/wiki/python-schedutils',
+      scripts=['pchrt', 'ptaskset'],
+      data_files=[('share/man/man1', ['pchrt.1','ptaskset.1'])],
       ext_modules=[schedutils])

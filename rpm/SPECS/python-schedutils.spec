@@ -1,5 +1,8 @@
-%{!?python_sitearch: %define python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")}
-%{!?python_ver: %define python_ver %(%{__python} -c "import sys ; print sys.version[:3]")}
+%if 0%{?fedora}
+%global with_python3 1
+%else
+%global without_python3 1
+%endif
 
 Summary: Linux scheduler python bindings
 Name: python-schedutils
@@ -9,43 +12,81 @@ License: GPLv2
 URL: https://rt.wiki.kernel.org/index.php/Tuna
 Source: https://cdn.kernel.org/pub/software/libs/python/%{name}/%{name}-%{version}.tar.xz
 Group: System Environment/Libraries
-BuildRequires: python-devel
+BuildRequires: python2-devel
+
+%if 0%{?with_python3}
+BuildRequires: python3-devel
+%endif
+
 BuildRoot:  %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
-%description
+%global _description\
 Python interface for the Linux scheduler sched_{get,set}{affinity,scheduler}
 functions and friends.
 
+%description %_description
+
+%package -n python2-schedutils
+Summary: %summary
+%{?python_provide:%python_provide python2-schedutils}
+
+%description -n python2-schedutils %_description
+
+%if 0%{?with_python3}
+%package -n python3-schedutils
+Summary: %summary
+%{?python_provide:%python_provide python3-schedutils}
+
+%description -n python3-schedutils %_description
+%endif
+
 %prep
-%setup -q
+%autosetup -p1
+
+
 
 %build
-%{__python} setup.py build
+%py2_build
+%if 0%{?with_python3}
+%py3_build
+%endif
 
 %install
 rm -rf %{buildroot}
-%{__python} setup.py install --skip-build --root %{buildroot}
-mkdir -p %{buildroot}%{_bindir}
-cp -p pchrt.py %{buildroot}%{_bindir}/pchrt
-cp -p ptaskset.py %{buildroot}%{_bindir}/ptaskset
-mkdir -p %{buildroot}%{_mandir}/man1
-gzip -c pchrt.1 > %{buildroot}%{_mandir}/man1/pchrt.1.gz
-gzip -c ptaskset.1 > %{buildroot}%{_mandir}/man1/ptaskset.1.gz
+%py2_install
+%if 0%{?with_python3}
+%py3_install
+%endif
 
 %clean
 rm -rf %{buildroot}
 
-%files
+%files -n python2-schedutils
 %defattr(-,root,root)
-%doc COPYING README
+%license COPYING
+%{python2_sitearch}/schedutils.so
+%license COPYING
+%if 0%{?without_python3}
 %{_bindir}/pchrt
 %{_bindir}/ptaskset
-%{python_sitearch}/schedutils.so
-%if "%{python_ver}" >= "2.5"
-%{python_sitearch}/*.egg-info
+%{_mandir}/man1/pchrt.1*
+%{_mandir}/man1/ptaskset.1*
 %endif
-%{_mandir}/man1/pchrt.1.gz
-%{_mandir}/man1/ptaskset.1.gz
+%{python2_sitearch}/*.egg-info
+
+%if 0%{?with_python3}
+%files -n python3-schedutils
+%defattr(-,root,root)
+%license COPYING
+%{_bindir}/pchrt
+%{_bindir}/ptaskset
+%{_mandir}/man1/pchrt.1*
+%{_mandir}/man1/ptaskset.1*
+%{python3_sitearch}/schedutils*.so
+%{python3_sitearch}/*.egg-info
+%endif
+
+
 
 %changelog
 * Thu Dec 22 2016 Jiri Kastner <jkastner@redhat.com> - 0.5-1
