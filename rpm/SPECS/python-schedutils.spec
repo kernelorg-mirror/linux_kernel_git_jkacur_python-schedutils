@@ -6,7 +6,7 @@
 
 Summary: Linux scheduler python bindings
 Name: python-schedutils
-Version: 0.5.1
+Version: 0.6
 Release: 1%{?dist}
 License: GPLv2
 URL: https://rt.wiki.kernel.org/index.php/Tuna
@@ -89,6 +89,9 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Mon Nov 20 2017 Jiri Kastner <jkastner@redhat.com> - 0.6-1
+- added python 3 support
+
 * Thu Dec 22 2016 Jiri Kastner <jkastner@redhat.com> - 0.5-1
 - added basic support for SCHED_DEADLINE
 - fixed URL and Source in specfile
